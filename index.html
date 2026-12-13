@@ -1,13 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SolScan Score — Solana Token Health</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="logo">◎</div><div><h1>SolScan Score</h1><p>Long-tail Solana token health, in one score.</p></div><span class="badge">Data by CoinGecko</span></header>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="glass-distortion"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="scene" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="ring r1"></span><span class="ring r2"></span></div><header><div class="logo">◎</div><div><h1>SolScan Score</h1><p>Long-tail Solana token health, in one score.</p></div><span class="badge">Data by CoinGecko</span></header>
 <main>
 <section class="hero"><h2>Paste a Solana mint.<br>Get the truth in seconds.</h2>
 <div class="search"><input id="mint" placeholder="Solana mint address, e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" value="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"><button id="go">Score it</button></div>
-<div class="samples">Try: <button data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button><button data-mint="So11111111111111111111111111111111111111112">SOL</button><button data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button><button data-mint="sample-risky">Risky sample</button></div>
+<div class="samples">Try: <button data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"><img src="assets/usdc.png" alt="">USDC</button><button data-mint="So11111111111111111111111111111111111111112"><img src="assets/sol.png" alt="">SOL</button><button data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"><img src="assets/bonk.png" alt="">BONK</button><button data-mint="sample-risky"><img src="assets/risky.png" alt="">Risky sample</button></div>
 <p id="status"></p></section>
 <section id="result" hidden>
 <div class="card" id="shareCard">
-<div class="cardtop"><div><h3 id="name">—</h3><p id="symbol">—</p></div><div class="score"><span id="score">0</span><small>/100</small></div></div>
+<div class="cardtop"><div class="coinhead"><img id="coinImg" src="assets/usdc.png" alt="Coin logo"><div><h3 id="name">—</h3><p id="symbol">—</p></div></div><div class="score"><span id="score">0</span><small>/100</small></div></div>
 <div class="grade" id="grade">—</div>
 <div class="grid">
 <div><label>Price</label><strong id="price">—</strong></div>
