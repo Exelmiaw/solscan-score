@@ -74,3 +74,11 @@ $("download").onclick=()=>{
  const a=document.createElement("a");a.download="solscan-score.png";a.href=c.toDataURL("image/png");a.click();
 };
 run();
+
+// Theme toggle: default rich-black dark, persisted choice
+(function(){
+ const btn=document.getElementById("themeToggle");
+ function paint(){const t=document.documentElement.dataset.theme||"dark";btn.querySelector(".tt-icon").textContent=t==="dark"?"☀":"☾";btn.querySelector(".tt-label").textContent=t==="dark"?"Light":"Dark";btn.setAttribute("aria-pressed",t==="light")}
+ btn.onclick=()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;try{localStorage.setItem("solscan-theme",next)}catch(e){}paint()};
+ paint();
+})();

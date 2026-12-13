@@ -65,3 +65,106 @@ ul{line-height:1.7}.bar{margin:10px 0}.bar span{display:flex;justify-content:spa
 .cols div{padding:20px;border-radius:22px;color:#d8efdc;background:rgba(255,255,255,.045)}
 footer{padding:24px 6vw;color:var(--muted)}a{color:var(--lime)}.foot{color:#8fb598;font-size:13px}
 @media(max-width:700px){.search{flex-direction:column}.grid,.cols{grid-template-columns:1fr 1fr}.score{font-size:46px}#coinImg{width:48px;height:48px}}
+
+/* --- Mobile fix: hard caps so logos can never blow up, even on stale cache --- */
+img{max-width:100%}
+.samples button img{width:28px!important;height:28px!important;min-width:28px;max-width:28px;max-height:28px;flex:0 0 28px}
+#coinImg{width:64px!important;height:64px!important;min-width:64px;max-width:64px;max-height:64px;flex:0 0 64px}
+.search input{min-width:0;width:100%}
+.samples button{flex:0 1 auto;white-space:nowrap}
+@media(max-width:700px){
+  header{padding:14px 16px;gap:10px}
+  .logo{font-size:28px;line-height:1}
+  .brand{min-width:0}
+  h1{font-size:20px;white-space:nowrap}
+  header p{font-size:12px;line-height:1.35}
+  .badge{font-size:11px;padding:7px 10px;text-align:center;flex:0 0 auto}
+  main{padding:18px 16px 36px}
+  .hero h2{font-size:38px;line-height:1.02;margin:6px 0 20px}
+  .search{flex-direction:column;padding:8px;border-radius:20px}
+  .search input{padding:14px;font-size:14px;text-overflow:ellipsis}
+  .search button{width:100%;padding:14px}
+  .samples{gap:8px;margin:14px 0 6px}
+  .samples .try{width:100%;font-size:13px}
+  .samples button{padding:6px 12px 6px 6px;font-size:14px}
+  .card{padding:20px 16px;border-radius:24px;margin-top:16px}
+  .cardtop{gap:12px}
+  .coinhead{gap:12px;min-width:0}
+  .card h3{font-size:24px;overflow-wrap:anywhere}
+  .cardtop p{font-size:12px}
+  .score{font-size:44px}
+  .score small{font-size:16px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+  .grid div{padding:12px;border-radius:16px;min-width:0}
+  .grid strong{font-size:17px;overflow-wrap:anywhere}
+  canvas{height:110px}
+  .actions{flex-direction:column}
+  .actions button,.actions a{width:100%;text-align:center;padding:14px}
+  .cols{grid-template-columns:1fr}
+  .how{margin:36px 0}
+  footer{padding:20px 16px;font-size:13px}
+  .blob{opacity:.55}
+}
+@media(max-width:380px){
+  .hero h2{font-size:34px}
+  header p{display:none}
+  .badge{font-size:10px}
+  .grid{grid-template-columns:1fr 1fr}
+}
+
+/* --- Liquid glass v4: rich black dark + soft neutral light (ref liquidglassdesign.com) --- */
+:root,[data-theme="dark"]{
+  --ink:#f2f5f1;--muted:#a7b3aa;--lime:#9bd86a;--glass:rgba(255,255,255,.055);--edge:rgba(255,255,255,.14);
+  --panel:rgba(255,255,255,.07);--inner:rgba(255,255,255,.06);--shadow:0 24px 70px rgba(0,0,0,.55);
+  --scene-bg:radial-gradient(1000px 620px at 88% -12%,rgba(90,140,100,.20) 0,transparent 58%),radial-gradient(820px 700px at -12% 28%,rgba(70,110,105,.16) 0,transparent 55%),radial-gradient(700px 520px at 55% 115%,rgba(120,130,80,.10) 0,transparent 60%),#000;
+  --b1:#2c4a34;--b2:#24423e;--b3:#3d4426;--ring:rgba(255,255,255,.10);--input-ink:#fff;--status:#e8c97a;
+}
+[data-theme="light"]{
+  --ink:#16221a;--muted:#5d6f62;--lime:#4c8a2d;--glass:rgba(255,255,255,.52);--edge:rgba(255,255,255,.75);
+  --panel:rgba(255,255,255,.58);--inner:rgba(255,255,255,.62);--shadow:0 24px 60px rgba(90,110,95,.20);
+  --scene-bg:radial-gradient(1000px 620px at 88% -12%,rgba(190,220,190,.75) 0,transparent 58%),radial-gradient(820px 700px at -12% 28%,rgba(190,215,225,.65) 0,transparent 55%),radial-gradient(700px 520px at 55% 115%,rgba(235,220,190,.55) 0,transparent 60%),#edf1ec;
+  --b1:#b9d6b4;--b2:#aecfd2;--b3:#e2d3ac;--ring:rgba(90,120,95,.22);--input-ink:#16221a;--status:#8a6a1a;
+}
+body{background:#000;color:var(--ink);transition:background .35s,color .35s}
+[data-theme="light"] body{background:#edf1ec}
+.scene{background:var(--scene-bg)}
+.blob{filter:blur(90px);opacity:.5}
+.b1{background:var(--b1)}.b2{background:var(--b2)}.b3{background:var(--b3);opacity:.38}
+.ring{border-color:var(--ring)}
+.glass,.card,.search,.badge,.samples button,.grid div,.cols div,.actions a,.actions button,.theme-toggle{
+  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06)),var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.05),var(--shadow)}
+[data-theme="light"] .glass,[data-theme="light"] .card,[data-theme="light"] .search,[data-theme="light"] .badge,[data-theme="light"] .samples button,[data-theme="light"] .grid div,[data-theme="light"] .cols div,[data-theme="light"] .actions a,[data-theme="light"] .actions button,[data-theme="light"] .theme-toggle{
+  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 45%,rgba(255,255,255,.55)),var(--glass);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),var(--shadow)}
+/* Search panel: the hero liquid-glass piece */
+.search{border-radius:28px;padding:10px;gap:10px;
+  -webkit-backdrop-filter:blur(30px) saturate(160%) brightness(1.05);backdrop-filter:blur(30px) saturate(160%) brightness(1.05)}
+.search::before{background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.07) 30%,transparent 52%)}
+.search input{background:var(--inner);color:var(--input-ink);border:1px solid var(--edge);border-radius:19px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 8px 24px rgba(0,0,0,.08)}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:2px solid rgba(155,216,106,.55);outline-offset:1px;background:var(--inner)}
+.search button{border-radius:19px;background:linear-gradient(180deg,#b7e58c,#7fc24c);color:#0c1a0e;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 30px rgba(110,180,70,.30)}
+.badge{color:var(--ink)}
+.samples button,.actions button,.actions a,.cols div{color:var(--ink)}
+.grid div{background:var(--inner)}
+canvas{background:rgba(0,0,0,.22)}
+[data-theme="light"] canvas{background:rgba(255,255,255,.45)}
+#status{color:var(--status)}
+.foot{color:var(--muted)}
+.hero h2{text-shadow:none}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;color:var(--ink);font-weight:700;font-size:13px;flex:0 0 auto}
+.theme-toggle:hover{transform:translateY(-1px)}
+.tt-icon{font-size:15px;line-height:1}
+@media(max-width:700px){
+  header{flex-wrap:nowrap}
+  .brand{flex:1 1 auto}
+  .badge{display:none}
+  .theme-toggle{padding:8px 11px}
+  .search{border-radius:24px;padding:8px}
+  .search input,.search button{border-radius:16px}
+}
