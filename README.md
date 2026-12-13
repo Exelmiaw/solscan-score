@@ -45,3 +45,6 @@ See `screenshots/` (home, healthy result, risky result, share card).
 ## Disclaimer
 
 Not financial advice. Market-data health only; always verify contract, holders, and liquidity on-chain.
+
+## Design & logos
+Liquid-glass UI: backdrop blur + saturation, stronger-blur edge ring for refraction, specular highlights and inset rim light over a saturated scene. Coin logos come from the CoinGecko API `image` field for live lookups; bundled sample logos (USDC, SOL from cryptologos.cc, BONK from CoinGecko) are local fallbacks in `assets/`.
