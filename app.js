@@ -64,14 +64,121 @@ async function run(){
 $("go").onclick=run;
 document.querySelectorAll("[data-mint]").forEach(b=>b.onclick=()=>{$("mint").value=b.dataset.mint;run()});
 $("copy").onclick=async()=>{if(!current)return;await navigator.clipboard.writeText(`${current.d.name} ($${current.d.symbol}) SolScan Score: ${current.s.total}/100. ${current.s.flags[0]} Data by CoinGecko.`);$("status").textContent="Summary copied."};
-$("download").onclick=()=>{
+// ---- Share card: rich-black liquid glass, drawn on canvas ----
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function loadImg(src,cors){return new Promise(res=>{if(!src)return res(null);const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+async function coinLogo(){
+ const sym=(current.d.symbol||"").toLowerCase();
+ const bundled={usdc:"assets/usdc.png",sol:"assets/sol.png",bonk:"assets/bonk.png",risk:"assets/risky.png"}[sym];
+ // Live CoinGecko image first (CORS-safe or it errors), bundled asset as fallback.
+ let img=await loadImg(current.d.img,true);
+ if(!img&&bundled)img=await loadImg(bundled,false);
+ if(!img)img=await loadImg("assets/risky.png",false);
+ return img;
+}
+function wrapText(x,text,maxW,maxLines){
+ const words=String(text).split(/\s+/),lines=[];let line="",truncated=false;
+ for(const w of words){const t=line?line+" "+w:w;
+  if(x.measureText(t).width>maxW&&line){lines.push(line);line=w;
+   if(lines.length===maxLines){truncated=true;break}}else line=t}
+ if(!truncated&&line)lines.push(line);
+ if(truncated){let last=lines[maxLines-1];while(last.length>4&&x.measureText(last+"…").width>maxW)last=last.slice(0,-1);lines[maxLines-1]=last+"…"}
+ return lines;
+}
+$("download").onclick=async()=>{
+ if(!current)return;
+ $("status").textContent="Preparing share card…";
+ const{d,s,mint}=current;
+ const grade=s.total>=75?"HEALTHY":s.total>=50?"CAUTION":"HIGH RISK";
+ const accent=s.total>=75?"#8bd450":s.total>=50?"#ffd166":"#ff6b6b";
  const c=document.createElement("canvas");c.width=1200;c.height=630;const x=c.getContext("2d");
- x.fillStyle="#07120c";x.fillRect(0,0,1200,630);x.fillStyle="#8bd450";x.font="900 54px Arial";x.fillText("SolScan Score",60,90);
- x.fillStyle="#fff";x.font="700 64px Arial";x.fillText(current.d.name+" $"+current.d.symbol.toUpperCase(),60,190);
- x.fillStyle="#8bd450";x.font="900 150px Arial";x.fillText(current.s.total+"/100",60,370);
- x.fillStyle="#c8e6d0";x.font="34px Arial";x.fillText(current.s.flags[0].slice(0,58),60,470);
- x.font="26px Arial";x.fillText("Data provided by CoinGecko • Not financial advice",60,560);
- const a=document.createElement("a");a.download="solscan-score.png";a.href=c.toDataURL("image/png");a.click();
+ // Rich black scene with ambient sage/teal glows + rings (mirrors site)
+ x.fillStyle="#000";x.fillRect(0,0,1200,630);
+ const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)};
+ glow(1050,60,520,"rgba(139,212,80,0.20)");glow(60,600,480,"rgba(45,140,130,0.18)");glow(600,640,420,"rgba(120,160,110,0.10)");
+ x.strokeStyle="rgba(255,255,255,0.10)";x.lineWidth=1.5;
+ x.beginPath();x.arc(1080,120,210,0,7);x.stroke();x.beginPath();x.arc(90,560,150,0,7);x.stroke();
+ // Liquid glass panel
+ const px=36,py=36,pw=1128,ph=558;
+ x.save();x.shadowColor="rgba(0,0,0,0.65)";x.shadowBlur=48;x.shadowOffsetY=18;
+ rr(x,px,py,pw,ph,38);const pg=x.createLinearGradient(px,py,px+pw,py+ph);
+ pg.addColorStop(0,"rgba(255,255,255,0.13)");pg.addColorStop(0.45,"rgba(255,255,255,0.055)");pg.addColorStop(1,"rgba(255,255,255,0.03)");
+ x.fillStyle=pg;x.fill();x.restore();
+ const eg=x.createLinearGradient(px,py,px,py+ph);eg.addColorStop(0,"rgba(255,255,255,0.55)");eg.addColorStop(0.35,"rgba(255,255,255,0.16)");eg.addColorStop(1,"rgba(255,255,255,0.28)");
+ rr(x,px,py,pw,ph,38);x.strokeStyle=eg;x.lineWidth=1.6;x.stroke();
+ // Specular top highlight
+ const sg=x.createLinearGradient(px+60,0,px+pw-60,0);sg.addColorStop(0,"rgba(255,255,255,0)");sg.addColorStop(0.5,"rgba(255,255,255,0.65)");sg.addColorStop(1,"rgba(255,255,255,0)");
+ x.fillStyle=sg;rr(x,px+70,py+2,pw-140,3,2);x.fill();
+ // Header
+ x.textBaseline="alphabetic";
+ x.strokeStyle="#8bd450";x.lineWidth=3;x.beginPath();x.arc(92,92,13,0,7);x.stroke();
+ x.beginPath();x.arc(92,92,5.5,0,7);x.stroke();
+ x.fillStyle="#fff";x.font="800 34px Arial, sans-serif";x.fillText("SolScan Score",120,104);
+ const pill="Data by CoinGecko";x.font="700 21px Arial, sans-serif";const pillW=x.measureText(pill).width+44;
+ rr(x,1128-pillW,66,pillW,44,22);x.fillStyle="rgba(139,212,80,0.14)";x.fill();x.strokeStyle="rgba(139,212,80,0.45)";x.lineWidth=1.4;x.stroke();
+ x.fillStyle="#b7e58f";x.fillText(pill,1128-pillW+22,95);
+ // Coin logo in glass circle
+ const logo=await coinLogo(),lcx=152,lcy=215,lr=62;
+ x.save();x.shadowColor="rgba(0,0,0,0.55)";x.shadowBlur=26;x.shadowOffsetY=10;
+ x.beginPath();x.arc(lcx,lcy,lr+7,0,7);x.fillStyle="rgba(255,255,255,0.10)";x.fill();x.restore();
+ x.beginPath();x.arc(lcx,lcy,lr+7,0,7);x.strokeStyle="rgba(255,255,255,0.4)";x.lineWidth=1.6;x.stroke();
+ if(logo){x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();
+  x.fillStyle="rgba(255,255,255,0.92)";x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);
+  const sc=Math.max(lr*2/logo.width,lr*2/logo.height),dw=logo.width*sc,dh=logo.height*sc;
+  x.drawImage(logo,lcx-dw/2,lcy-dh/2,dw,dh);x.restore()}
+ // Glass gloss over logo
+ const lg=x.createLinearGradient(lcx,lcy-lr,lcx,lcy+lr);lg.addColorStop(0,"rgba(255,255,255,0.28)");lg.addColorStop(0.45,"rgba(255,255,255,0)");
+ x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();x.fillStyle=lg;x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);x.restore();
+ // Name / symbol / mint
+ let nameSize=56;x.font=`800 ${nameSize}px Arial, sans-serif`;
+ while(x.measureText(d.name).width>520&&nameSize>30){nameSize-=4;x.font=`800 ${nameSize}px Arial, sans-serif`}
+ x.fillStyle="#fff";x.fillText(d.name,248,208);
+ const mintShort=mint&&mint.length>14?mint.slice(0,6)+"…"+mint.slice(-4):mint;
+ x.font="600 27px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.72)";
+ x.fillText("$"+String(d.symbol||"").toUpperCase()+"  •  Solana mint "+mintShort,248,250);
+ // Grade pill
+ x.font="800 22px Arial, sans-serif";const gw=x.measureText(grade).width+40;
+ rr(x,248,270,gw,42,21);x.fillStyle=accent;x.fill();
+ x.fillStyle="#0a1408";x.fillText(grade,248+20,299);
+ // Score ring
+ const rcx=958,rcy=228,rad=94;
+ x.lineCap="round";x.lineWidth=21;x.strokeStyle="rgba(255,255,255,0.13)";
+ x.beginPath();x.arc(rcx,rcy,rad,0,7);x.stroke();
+ x.save();x.shadowColor=accent;x.shadowBlur=26;x.strokeStyle=accent;
+ x.beginPath();x.arc(rcx,rcy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*(s.total/100));x.stroke();x.restore();
+ x.textAlign="center";x.fillStyle="#fff";x.font="900 88px Arial, sans-serif";x.fillText(s.total,rcx,rcy+22);
+ x.font="700 24px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.65)";x.fillText("/ 100",rcx,rcy+58);
+ x.font="700 19px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.55)";x.fillText("HEALTH SCORE",rcx,rcy+rad+38);
+ x.textAlign="left";
+ // Sparkline (faint, under identity)
+ if(d.spark&&d.spark.length>1){const sp=d.spark,min=Math.min(...sp),max=Math.max(...sp),rg=(max-min)||1;
+  x.beginPath();sp.forEach((v,i)=>{const sx=84+i/(sp.length-1)*690,sy=352-((v-min)/rg)*34;i?x.lineTo(sx,sy):x.moveTo(sx,sy)});
+  x.strokeStyle=accent+"99";x.lineWidth=3.5;x.lineJoin="round";x.stroke()}
+ // Red flags (up to 2)
+ x.font="700 20px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.55)";x.fillText("RED FLAGS",84,392);
+ x.font="600 25px Arial, sans-serif";let fy=424;
+ for(const f of s.flags.slice(0,2)){const lines=wrapText(x,f,1020,1);
+  x.fillStyle=accent;x.beginPath();x.arc(94,fy-8,5,0,7);x.fill();
+  x.fillStyle="rgba(245,250,246,0.94)";x.fillText(lines[0],114,fy);fy+=34;
+  if(fy>462)break}
+ // Metric tiles
+ const tiles=[["PRICE",fmt(d.price),"#fff"],
+  ["24H CHANGE",(d.change>0?"+":"")+(d.change||0).toFixed(2)+"%",(d.change||0)>=0?"#8bd450":"#ff8a8a"],
+  ["MARKET CAP",fmt(d.mcap),"#fff"],["24H VOLUME",fmt(d.vol),"#fff"]];
+ const tw=262,th=80,ty=470;
+ tiles.forEach(([label,val,col],i)=>{const tx=72+i*(tw+18);
+  rr(x,tx,ty,tw,th,20);x.fillStyle="rgba(255,255,255,0.065)";x.fill();
+  x.strokeStyle="rgba(255,255,255,0.16)";x.lineWidth=1.3;x.stroke();
+  const tg=x.createLinearGradient(tx,0,tx+tw,0);tg.addColorStop(0,"rgba(255,255,255,0)");tg.addColorStop(0.5,"rgba(255,255,255,0.4)");tg.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=tg;rr(x,tx+24,ty+1.5,tw-48,2.5,1.5);x.fill();
+  x.font="700 18px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.55)";x.fillText(label,tx+24,ty+30);
+  x.font="800 34px Arial, sans-serif";x.fillStyle=col;x.fillText(val,tx+24,ty+64)});
+ // Footer attribution
+ x.font="600 20px Arial, sans-serif";x.fillStyle="rgba(230,242,232,0.6)";x.textAlign="center";
+ x.fillText("Data provided by CoinGecko  •  Not financial advice  •  exelmiaw.github.io/solscan-score",600,580);
+ x.textAlign="left";
+ const a=document.createElement("a");a.download="solscan-score-"+String(d.symbol||"token").toLowerCase()+".png";a.href=c.toDataURL("image/png");a.click();
+ $("status").textContent="Share card downloaded.";
 };
 run();
 
