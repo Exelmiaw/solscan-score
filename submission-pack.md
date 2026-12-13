@@ -12,7 +12,7 @@ TODO: paste X post link if posted
 https://github.com/Exelmiaw/solscan-score
 
 ## Demo video (up to 3 minutes)
-TODO: upload demo.mp4 (66.8s, 1920x1080) to YouTube / Loom / X and paste link here
+TODO: upload demo.mp4 (70s, 1920x1080) to YouTube / Loom / X and paste link here
 
 ## Project name and one-line pitch
 SolScan Score — Paste any Solana mint and get a 0–100 liquidity-health score, plain-English red flags, and a shareable card, powered by CoinGecko data. CoinGecko tells you the price; we tell you if you should trust it.

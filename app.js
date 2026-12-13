@@ -6,6 +6,27 @@ const SAMPLES={
 "sample-risky":{name:"Risky Sample Token",symbol:"risk",img:"assets/risky.png?v=2",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
 };
 let current=null;
+// Bundled logo fallback by mint first, then symbol/name aliases.
+// CoinGecko returns Wrapped SOL as symbol "wsol" (not "sol"), which used to
+// miss this map and fall through to the risky icon. Risky is ONLY for the
+// risky sample; unknown tokens get no bundled logo (letter placeholder).
+const LOGO_BY_MINT={
+"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":"assets/usdc.png",
+"So11111111111111111111111111111111111111112":"assets/sol.png",
+"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":"assets/bonk.png",
+"sample-risky":"assets/risky.png?v=2"
+};
+const LOGO_BY_SYMBOL={usdc:"assets/usdc.png",sol:"assets/sol.png",wsol:"assets/sol.png",bonk:"assets/bonk.png"};
+function bundledLogo(d,mint){
+ if(mint&&LOGO_BY_MINT[mint])return LOGO_BY_MINT[mint];
+ const sym=String(d?.symbol||"").toLowerCase().trim();
+ if(LOGO_BY_SYMBOL[sym])return LOGO_BY_SYMBOL[sym];
+ const name=String(d?.name||"").toLowerCase().trim();
+ if(name==="solana"||name==="wrapped solana"||name==="wrapped sol")return"assets/sol.png";
+ if(name==="usd coin")return"assets/usdc.png";
+ if(name==="bonk")return"assets/bonk.png";
+ return null;
+}
 function fmt(n){if(n==null||isNaN(n))return"—";if(Math.abs(n)<0.01)return"$"+n.toPrecision(3);return"$"+Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:2}).format(n)}
 function score(d){
  const vr=d.mcap?d.vol/d.mcap:0, fd=d.mcap&&d.fdv?d.fdv/d.mcap:1;
@@ -42,7 +63,11 @@ function drawSpark(data){
 }
 function render(d,mint,source){
  const s=score(d);current={d,s,mint};
- $("result").hidden=false;$("coinImg").src=d.img||"assets/risky.png?v=2";$("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
+ $("result").hidden=false;
+ const bundled=bundledLogo(d,mint),coinImg=$("coinImg");
+ coinImg.onerror=()=>{coinImg.onerror=null;coinImg.src=(bundled&&!coinImg.src.endsWith(bundled))?bundled:"data:image/gif;base64,R0lGODlhAQABAAAAACw="};
+ coinImg.src=d.img||bundled||"data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+ $("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
  $("score").textContent=s.total;$("grade").textContent=s.total>=75?"HEALTHY":s.total>=50?"CAUTION":"HIGH RISK";
  $("grade").style.background=s.total>=75?"#8bd450":s.total>=50?"#ffd166":"#ff6b6b";
  $("price").textContent=fmt(d.price);$("change").textContent=(d.change>0?"+":"")+(d.change||0).toFixed(2)+"%";
@@ -68,13 +93,13 @@ $("copy").onclick=async()=>{if(!current)return;await navigator.clipboard.writeTe
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function loadImg(src,cors){return new Promise(res=>{if(!src)return res(null);const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
 async function coinLogo(){
- const sym=(current.d.symbol||"").toLowerCase();
- const bundled={usdc:"assets/usdc.png",sol:"assets/sol.png",bonk:"assets/bonk.png",risk:"assets/risky.png?v=2"}[sym];
- // Live CoinGecko image first (CORS-safe or it errors), bundled asset as fallback.
- let img=await loadImg(current.d.img,true);
- if(!img&&bundled)img=await loadImg(bundled,false);
- if(!img)img=await loadImg("assets/risky.png?v=2",false);
- return img;
+ const bundled=bundledLogo(current.d,current.mint);
+ // Known tokens: bundled logo first, guaranteed correct and CORS-free
+ // (live CoinGecko image host can fail CORS on canvas, e.g. Wrapped SOL).
+ if(bundled){const img=await loadImg(bundled,false);if(img)return img}
+ // Unknown tokens: live CoinGecko image, else null -> letter placeholder.
+ // Never fall back to the risky icon unless it is the risky sample.
+ return loadImg(current.d.img,true);
 }
 function wrapText(x,text,maxW,maxLines){
  const words=String(text).split(/\s+/),lines=[];let line="",truncated=false;
@@ -126,6 +151,12 @@ $("download").onclick=async()=>{
   x.fillStyle="rgba(255,255,255,0.92)";x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);
   const sc=Math.max(lr*2/logo.width,lr*2/logo.height),dw=logo.width*sc,dh=logo.height*sc;
   x.drawImage(logo,lcx-dw/2,lcy-dh/2,dw,dh);x.restore()}
+ else{ // No logo available: neutral letter placeholder, never the risky icon
+  x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();
+  x.fillStyle="rgba(139,212,80,0.18)";x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);
+  x.fillStyle="#d9f2c4";x.font="900 64px Arial, sans-serif";x.textAlign="center";
+  x.fillText(String(d.symbol||d.name||"?").slice(0,1).toUpperCase(),lcx,lcy+23);
+  x.textAlign="left";x.restore()}
  // Glass gloss over logo
  const lg=x.createLinearGradient(lcx,lcy-lr,lcx,lcy+lr);lg.addColorStop(0,"rgba(255,255,255,0.10)");lg.addColorStop(0.45,"rgba(255,255,255,0)");
  x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();x.fillStyle=lg;x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);x.restore();
