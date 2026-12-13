@@ -3,7 +3,7 @@ const SAMPLES={
 "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":{name:"USD Coin",symbol:"usdc",img:"assets/usdc.png",price:1,change:0.01,mcap:7.8e10,vol:9.5e9,fdv:7.8e10,spark:[1,1,1.001,.999,1,1,1]},
 "So11111111111111111111111111111111111111112":{name:"Solana",symbol:"sol",img:"assets/sol.png",price:182,change:2.4,mcap:9.8e10,vol:4.2e9,fdv:1.05e11,spark:[165,170,168,175,179,176,182]},
 "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":{name:"Bonk",symbol:"bonk",img:"assets/bonk.png",price:0.000018,change:-6.2,mcap:1.4e9,vol:1.8e8,fdv:1.55e9,spark:[.000022,.000021,.000023,.00002,.000019,.000019,.000018]},
-"sample-risky":{name:"Risky Sample Token",symbol:"risk",img:"assets/risky.png",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
+"sample-risky":{name:"Risky Sample Token",symbol:"risk",img:"assets/risky.png?v=2",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
 };
 let current=null;
 function fmt(n){if(n==null||isNaN(n))return"—";if(Math.abs(n)<0.01)return"$"+n.toPrecision(3);return"$"+Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:2}).format(n)}
@@ -42,7 +42,7 @@ function drawSpark(data){
 }
 function render(d,mint,source){
  const s=score(d);current={d,s,mint};
- $("result").hidden=false;$("coinImg").src=d.img||"assets/risky.png";$("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
+ $("result").hidden=false;$("coinImg").src=d.img||"assets/risky.png?v=2";$("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
  $("score").textContent=s.total;$("grade").textContent=s.total>=75?"HEALTHY":s.total>=50?"CAUTION":"HIGH RISK";
  $("grade").style.background=s.total>=75?"#8bd450":s.total>=50?"#ffd166":"#ff6b6b";
  $("price").textContent=fmt(d.price);$("change").textContent=(d.change>0?"+":"")+(d.change||0).toFixed(2)+"%";
@@ -69,11 +69,11 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 function loadImg(src,cors){return new Promise(res=>{if(!src)return res(null);const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
 async function coinLogo(){
  const sym=(current.d.symbol||"").toLowerCase();
- const bundled={usdc:"assets/usdc.png",sol:"assets/sol.png",bonk:"assets/bonk.png",risk:"assets/risky.png"}[sym];
+ const bundled={usdc:"assets/usdc.png",sol:"assets/sol.png",bonk:"assets/bonk.png",risk:"assets/risky.png?v=2"}[sym];
  // Live CoinGecko image first (CORS-safe or it errors), bundled asset as fallback.
  let img=await loadImg(current.d.img,true);
  if(!img&&bundled)img=await loadImg(bundled,false);
- if(!img)img=await loadImg("assets/risky.png",false);
+ if(!img)img=await loadImg("assets/risky.png?v=2",false);
  return img;
 }
 function wrapText(x,text,maxW,maxLines){
@@ -104,7 +104,7 @@ $("download").onclick=async()=>{
  rr(x,px,py,pw,ph,38);const pg=x.createLinearGradient(px,py,px+pw,py+ph);
  pg.addColorStop(0,"rgba(255,255,255,0.13)");pg.addColorStop(0.45,"rgba(255,255,255,0.055)");pg.addColorStop(1,"rgba(255,255,255,0.03)");
  x.fillStyle=pg;x.fill();x.restore();
- const eg=x.createLinearGradient(px,py,px,py+ph);eg.addColorStop(0,"rgba(255,255,255,0.55)");eg.addColorStop(0.35,"rgba(255,255,255,0.16)");eg.addColorStop(1,"rgba(255,255,255,0.28)");
+ const eg=x.createLinearGradient(px,py,px,py+ph);eg.addColorStop(0,"rgba(255,255,255,0.55)");eg.addColorStop(0.35,"rgba(255,255,255,0.16)");eg.addColorStop(1,"rgba(255,255,255,0.10)");
  rr(x,px,py,pw,ph,38);x.strokeStyle=eg;x.lineWidth=1.6;x.stroke();
  // Specular top highlight
  const sg=x.createLinearGradient(px+60,0,px+pw-60,0);sg.addColorStop(0,"rgba(255,255,255,0)");sg.addColorStop(0.5,"rgba(255,255,255,0.65)");sg.addColorStop(1,"rgba(255,255,255,0)");
@@ -127,7 +127,7 @@ $("download").onclick=async()=>{
   const sc=Math.max(lr*2/logo.width,lr*2/logo.height),dw=logo.width*sc,dh=logo.height*sc;
   x.drawImage(logo,lcx-dw/2,lcy-dh/2,dw,dh);x.restore()}
  // Glass gloss over logo
- const lg=x.createLinearGradient(lcx,lcy-lr,lcx,lcy+lr);lg.addColorStop(0,"rgba(255,255,255,0.28)");lg.addColorStop(0.45,"rgba(255,255,255,0)");
+ const lg=x.createLinearGradient(lcx,lcy-lr,lcx,lcy+lr);lg.addColorStop(0,"rgba(255,255,255,0.10)");lg.addColorStop(0.45,"rgba(255,255,255,0)");
  x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();x.fillStyle=lg;x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);x.restore();
  // Name / symbol / mint
  let nameSize=56;x.font=`800 ${nameSize}px Arial, sans-serif`;
