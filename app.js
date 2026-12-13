@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const SAMPLES={
 "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":{name:"USD Coin",symbol:"usdc",img:"assets/usdc.png",price:1,change:0.01,mcap:7.8e10,vol:9.5e9,fdv:7.8e10,spark:[1,1,1.001,.999,1,1,1]},
-"So11111111111111111111111111111111111111112":{name:"Solana",symbol:"sol",img:"assets/sol.png",price:182,change:2.4,mcap:9.8e10,vol:4.2e9,fdv:1.05e11,spark:[165,170,168,175,179,176,182]},
+"So11111111111111111111111111111111111111112":{name:"Solana",symbol:"sol",img:"assets/sol.png?v=2",price:182,change:2.4,mcap:9.8e10,vol:4.2e9,fdv:1.05e11,spark:[165,170,168,175,179,176,182]},
 "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":{name:"Bonk",symbol:"bonk",img:"assets/bonk.png",price:0.000018,change:-6.2,mcap:1.4e9,vol:1.8e8,fdv:1.55e9,spark:[.000022,.000021,.000023,.00002,.000019,.000019,.000018]},
 "sample-risky":{name:"Risky Sample Token",symbol:"risk",img:"assets/risky.png?v=2",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
 };
@@ -12,17 +12,17 @@ let current=null;
 // risky sample; unknown tokens get no bundled logo (letter placeholder).
 const LOGO_BY_MINT={
 "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":"assets/usdc.png",
-"So11111111111111111111111111111111111111112":"assets/sol.png",
+"So11111111111111111111111111111111111111112":"assets/sol.png?v=2",
 "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":"assets/bonk.png",
 "sample-risky":"assets/risky.png?v=2"
 };
-const LOGO_BY_SYMBOL={usdc:"assets/usdc.png",sol:"assets/sol.png",wsol:"assets/sol.png",bonk:"assets/bonk.png"};
+const LOGO_BY_SYMBOL={usdc:"assets/usdc.png",sol:"assets/sol.png?v=2",wsol:"assets/sol.png?v=2",bonk:"assets/bonk.png"};
 function bundledLogo(d,mint){
  if(mint&&LOGO_BY_MINT[mint])return LOGO_BY_MINT[mint];
  const sym=String(d?.symbol||"").toLowerCase().trim();
  if(LOGO_BY_SYMBOL[sym])return LOGO_BY_SYMBOL[sym];
  const name=String(d?.name||"").toLowerCase().trim();
- if(name==="solana"||name==="wrapped solana"||name==="wrapped sol")return"assets/sol.png";
+ if(name==="solana"||name==="wrapped solana"||name==="wrapped sol")return"assets/sol.png?v=2";
  if(name==="usd coin")return"assets/usdc.png";
  if(name==="bonk")return"assets/bonk.png";
  return null;
@@ -66,7 +66,7 @@ function render(d,mint,source){
  $("result").hidden=false;
  const bundled=bundledLogo(d,mint),coinImg=$("coinImg");
  coinImg.onerror=()=>{coinImg.onerror=null;coinImg.src=(bundled&&!coinImg.src.endsWith(bundled))?bundled:"data:image/gif;base64,R0lGODlhAQABAAAAACw="};
- coinImg.src=d.img||bundled||"data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+ coinImg.src=bundled||d.img||"data:image/gif;base64,R0lGODlhAQABAAAAACw=";
  $("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
  $("score").textContent=s.total;$("grade").textContent=s.total>=75?"HEALTHY":s.total>=50?"CAUTION":"HIGH RISK";
  $("grade").style.background=s.total>=75?"#8bd450":s.total>=50?"#ffd166":"#ff6b6b";
@@ -148,8 +148,8 @@ $("download").onclick=async()=>{
  x.beginPath();x.arc(lcx,lcy,lr+7,0,7);x.fillStyle="rgba(255,255,255,0.10)";x.fill();x.restore();
  x.beginPath();x.arc(lcx,lcy,lr+7,0,7);x.strokeStyle="rgba(255,255,255,0.4)";x.lineWidth=1.6;x.stroke();
  if(logo){x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();
-  x.fillStyle="rgba(255,255,255,0.92)";x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);
-  const sc=Math.max(lr*2/logo.width,lr*2/logo.height),dw=logo.width*sc,dh=logo.height*sc;
+  x.fillStyle="#000";x.fillRect(lcx-lr,lcy-lr,lr*2,lr*2);
+  const sc=Math.min((lr*2-8)/logo.width,(lr*2-8)/logo.height),dw=logo.width*sc,dh=logo.height*sc;
   x.drawImage(logo,lcx-dw/2,lcy-dh/2,dw,dh);x.restore()}
  else{ // No logo available: neutral letter placeholder, never the risky icon
   x.save();x.beginPath();x.arc(lcx,lcy,lr,0,7);x.clip();

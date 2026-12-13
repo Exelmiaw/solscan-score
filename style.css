@@ -168,3 +168,7 @@ canvas{background:rgba(0,0,0,.22)}
   .search{border-radius:24px;padding:8px}
   .search input,.search button{border-radius:16px}
 }
+
+/* Coin logos: circular, padded, never zoom-cropped; SOL asset is black disk */
+.samples button img{object-fit:contain!important;border-radius:50%;background:#000}
+#coinImg{object-fit:contain!important;background:#000}
