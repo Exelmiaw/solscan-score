@@ -1,9 +1,9 @@
 const $=id=>document.getElementById(id);
 const SAMPLES={
-"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":{name:"USD Coin",symbol:"usdc",price:1,change:0.01,mcap:7.8e10,vol:9.5e9,fdv:7.8e10,spark:[1,1,1.001,.999,1,1,1]},
-"So11111111111111111111111111111111111111112":{name:"Solana",symbol:"sol",price:182,change:2.4,mcap:9.8e10,vol:4.2e9,fdv:1.05e11,spark:[165,170,168,175,179,176,182]},
-"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":{name:"Bonk",symbol:"bonk",price:0.000018,change:-6.2,mcap:1.4e9,vol:1.8e8,fdv:1.55e9,spark:[.000022,.000021,.000023,.00002,.000019,.000019,.000018]},
-"sample-risky":{name:"Risky Sample Token",symbol:"risk",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
+"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":{name:"USD Coin",symbol:"usdc",img:"assets/usdc.png",price:1,change:0.01,mcap:7.8e10,vol:9.5e9,fdv:7.8e10,spark:[1,1,1.001,.999,1,1,1]},
+"So11111111111111111111111111111111111111112":{name:"Solana",symbol:"sol",img:"assets/sol.png",price:182,change:2.4,mcap:9.8e10,vol:4.2e9,fdv:1.05e11,spark:[165,170,168,175,179,176,182]},
+"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263":{name:"Bonk",symbol:"bonk",img:"assets/bonk.png",price:0.000018,change:-6.2,mcap:1.4e9,vol:1.8e8,fdv:1.55e9,spark:[.000022,.000021,.000023,.00002,.000019,.000019,.000018]},
+"sample-risky":{name:"Risky Sample Token",symbol:"risk",img:"assets/risky.png",price:0.0042,change:-38,mcap:420000,vol:3100,fdv:9200000,spark:[.009,.008,.0075,.006,.005,.0046,.0042]}
 };
 let current=null;
 function fmt(n){if(n==null||isNaN(n))return"—";if(Math.abs(n)<0.01)return"$"+n.toPrecision(3);return"$"+Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:2}).format(n)}
@@ -31,7 +31,7 @@ async function fetchCoinGecko(mint){
  const url=`https://api.coingecko.com/api/v3/coins/solana/contract/${encodeURIComponent(mint)}?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=true`;
  const r=await fetch(url); if(!r.ok)throw new Error("CoinGecko "+r.status);
  const j=await r.json(), m=j.market_data||{};
- return{name:j.name,symbol:j.symbol,price:m.current_price?.usd,change:m.price_change_percentage_24h,mcap:m.market_cap?.usd,vol:m.total_volume?.usd,fdv:m.fully_diluted_valuation?.usd,spark:m.sparkline_7d?.price||[]};
+ return{name:j.name,symbol:j.symbol,img:j.image?.large||j.image?.small,price:m.current_price?.usd,change:m.price_change_percentage_24h,mcap:m.market_cap?.usd,vol:m.total_volume?.usd,fdv:m.fully_diluted_valuation?.usd,spark:m.sparkline_7d?.price||[]};
 }
 function drawSpark(data){
  const c=$("spark"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
@@ -42,7 +42,7 @@ function drawSpark(data){
 }
 function render(d,mint,source){
  const s=score(d);current={d,s,mint};
- $("result").hidden=false;$("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
+ $("result").hidden=false;$("coinImg").src=d.img||"assets/risky.png";$("name").textContent=d.name;$("symbol").textContent="$"+d.symbol+" • "+mint.slice(0,6)+"…";
  $("score").textContent=s.total;$("grade").textContent=s.total>=75?"HEALTHY":s.total>=50?"CAUTION":"HIGH RISK";
  $("grade").style.background=s.total>=75?"#8bd450":s.total>=50?"#ffd166":"#ff6b6b";
  $("price").textContent=fmt(d.price);$("change").textContent=(d.change>0?"+":"")+(d.change||0).toFixed(2)+"%";
