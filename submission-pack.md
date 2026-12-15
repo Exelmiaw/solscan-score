@@ -6,13 +6,13 @@ Listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-w
 https://exelmiaw.github.io/solscan-score/
 
 ## Tweet Link (optional)
-TODO: paste X post link if posted
+https://x.com/LJiwoox/status/2132644737958232480
 
 ## Public GitHub repository
 https://github.com/Exelmiaw/solscan-score
 
 ## Demo video (up to 3 minutes)
-TODO: upload demo.mp4 (70s, 1920x1080) to YouTube / Loom / X and paste link here
+https://x.com/LJiwoox/status/2132644737958232480 (75s, 1920x1080 Claude Remotion video posted on X 14 Dec 2026)
 
 ## Project name and one-line pitch
 SolScan Score — Paste any Solana mint and get a 0–100 liquidity-health score, plain-English red flags, and a shareable card, powered by CoinGecko data. CoinGecko tells you the price; we tell you if you should trust it.
@@ -30,4 +30,4 @@ The product is Solana-native end to end: the input is a Solana mint address, loo
 The contract-address lookup for Solana (coins/solana/contract/{mint}) made this build fast: one call returns price, market cap, FDV, volume, and sparkline together. Two wishes: clearer rate-limit headers on the keyless/demo tiers so apps can show honest status instead of guessing, and holder/liquidity fields for Solana tokens would let health scores go deeper without a second data source.
 
 ## Anything else (optional)
-Liquid-glass UI with rich-black dark mode, soft light mode toggle (persisted), and mobile-responsive layout. Static app, no build step, works offline with sample data if the API is rate-limited. Score breakdown is fully visible, no black box. Not financial advice; market-data health only, always verify contract, holders, and liquidity on-chain. Sample output: USDC scores 95/100 HEALTHY, the risky sample scores 20/100 HIGH RISK with five red flags. Screenshots and the demo video are in the repo.
+Liquid-glass UI with rich-black dark mode, soft light mode toggle (persisted), and mobile-responsive layout. Static app, no build step, works offline with sample data if the API is rate-limited. Score breakdown is fully visible, no black box. Not financial advice; market-data health only, always verify contract, holders, and liquidity on-chain. Sample output: USDC scores HEALTHY in the 86-98/100 range depending on live CoinGecko volume at check time (86/100 in the demo video snapshot, 95/100 on bundled sample data, 98/100 on a later live check), and the risky sample scores 20/100 HIGH RISK with five red flags. Screenshots are in the repo and the demo video is posted on X.
